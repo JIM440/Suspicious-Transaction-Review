@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="TransactionReviewDefinitions"
+                  targetNamespace="https://staruth.com/banking/workflows">
+  <bpmn:process id="suspicious-transaction-review"
+                name="Suspicious Transaction Review" isExecutable="true">
+    <bpmn:startEvent id="case_opened" name="Case opened"/>
+    <bpmn:userTask id="analyst_review" name="Review flagged transfers">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="review_deadline" name="Review deadline"
+                        attachedToRef="analyst_review" cancelActivity="true">
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="supervisor_review" name="Review overdue case">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:endEvent id="analyst_review_completed" name="Analyst review completed"/>
+    <bpmn:endEvent id="supervisor_review_completed" name="Supervisor review completed"/>
+    <bpmn:sequenceFlow id="start_review" sourceRef="case_opened" targetRef="analyst_review"/>
+    <bpmn:sequenceFlow id="finish_analyst_review" sourceRef="analyst_review"
+                       targetRef="analyst_review_completed"/>
+    <bpmn:sequenceFlow id="route_to_supervisor" sourceRef="review_deadline"
+                       targetRef="supervisor_review"/>
+    <bpmn:sequenceFlow id="finish_supervisor_review" sourceRef="supervisor_review"
+                       targetRef="supervisor_review_completed"/>
+  </bpmn:process>
+</bpmn:definitions>
